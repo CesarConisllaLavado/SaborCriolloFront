@@ -53,20 +53,5 @@
         {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
       </button>
     </form>
-
-    <div class="demo-box">
-      <p class="demo-box__title">Usuarios de demostración (contraseña: <code>123456</code>)</p>
-      <div class="demo-chips">
-        @for (u of demoUsers; track u.username) {
-          <button
-            type="button"
-            class="demo-chip"
-            (click)="fillDemoUser(u.username)"
-          >
-            <strong>{{ u.username }}</strong> · {{ u.rol }}
-          </button>
-        }
-      </div>
-    </div>
   </div>
 </div>

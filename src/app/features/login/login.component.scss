@@ -54,36 +54,3 @@
   width: 100%;
   margin-top: 0.25rem;
 }
-
-.demo-box {
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--sc-border);
-}
-
-.demo-box__title {
-  font-size: 0.82rem;
-  color: var(--sc-text-muted);
-  margin-bottom: 0.6rem;
-}
-
-.demo-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.demo-chip {
-  border: 1px solid var(--sc-border-strong);
-  background: var(--sc-surface-alt);
-  color: var(--sc-text);
-  border-radius: 999px;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--sc-primary);
-    background: var(--sc-primary-soft);
-  }
-}

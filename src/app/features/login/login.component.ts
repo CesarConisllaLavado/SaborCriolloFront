@@ -5,11 +5,6 @@ import { NormalizedHttpError } from '../../core/interceptors/http-error.intercep
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
-interface DemoUserHint {
-  username: string;
-  rol: string;
-}
-
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -28,23 +23,10 @@ export class LoginComponent {
   readonly errorMsg = signal<string | null>(null);
   private slowTimer: ReturnType<typeof setTimeout> | null = null;
 
-  readonly demoUsers: DemoUserHint[] = [
-    { username: 'mesero1', rol: 'Mesero' },
-    { username: 'mesero2', rol: 'Mesero' },
-    { username: 'cocinero1', rol: 'Cocinero' },
-    { username: 'cajero1', rol: 'Cajero' },
-    { username: 'admin', rol: 'Administrador' }
-  ];
-
   readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
     password: ['', [Validators.required]]
   });
-
-  fillDemoUser(username: string): void {
-    this.form.patchValue({ username, password: '' });
-    this.errorMsg.set(null);
-  }
 
   submit(): void {
     if (this.form.invalid || this.loading()) {
