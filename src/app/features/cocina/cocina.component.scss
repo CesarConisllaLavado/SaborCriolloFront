@@ -1,0 +1,126 @@
+.polling-note {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--sc-text-muted);
+}
+
+.kitchen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.role-hint {
+  margin-bottom: 1rem;
+}
+
+.kitchen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.ticket-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  border-top: 4px solid var(--sc-border-strong);
+
+  &--recibido {
+    border-top-color: var(--sc-primary);
+  }
+  &--en_preparacion {
+    border-top-color: var(--sc-warning);
+  }
+  &--listo {
+    border-top-color: var(--sc-info);
+  }
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.ticket-mesa {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.ticket-meta {
+  font-size: 0.82rem;
+  color: var(--sc-text-muted);
+  margin-top: 0.15rem;
+}
+
+.ticket-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+}
+
+.ticket-empty {
+  font-size: 0.9rem;
+  color: var(--sc-text-muted);
+  font-style: italic;
+}
+
+.ticket-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ticket-qty {
+  min-width: 28px;
+  font-weight: 800;
+  color: var(--sc-primary);
+  font-size: 1rem;
+}
+
+.ticket-item-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-prod {
+  font-weight: 600;
+}
+
+.ticket-obs {
+  margin-top: 0.15rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--sc-warning);
+  background: var(--sc-warning-soft);
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  align-self: flex-start;
+}
+
+.ticket-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--sc-border);
+}
+
+.ticket-main-btn {
+  flex: 1;
+}
+
+.cancel-row {
+  display: flex;
+  gap: 0.4rem;
+  width: 100%;
+  justify-content: flex-end;
+}

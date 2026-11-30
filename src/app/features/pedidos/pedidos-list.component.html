@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Pedidos</h1>
+    <p class="page-subtitle">Consulta el estado y detalle de las órdenes registradas.</p>
+  </div>
+  <div class="header-actions">
+    <a routerLink="/mesas" class="btn btn-primary">Ir a Mesas</a>
+    <button type="button" class="btn btn-secondary" (click)="cargar()" [disabled]="loading()">
+      Actualizar
+    </button>
+  </div>
+</div>
+
+<div class="filter-bar" role="tablist" aria-label="Filtrar por estado">
+  @for (item of estados; track item.value) {
+    <button
+      type="button"
+      class="filter-pill"
+      [class.filter-pill--active]="filtroEstado() === item.value"
+      (click)="filtrar(item.value)"
+    >
+      {{ item.label }}
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando pedidos..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (pedidos().length === 0) {
+  <app-empty-state
+    title="No hay pedidos para mostrar"
+    description="Prueba otro filtro o abre un nuevo pedido desde Mesas."
+  />
+} @else {
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Mesa</th>
+            <th>Mesero</th>
+            <th>Turno</th>
+            <th>Fecha / Hora</th>
+            <th>Ítems</th>
+            <th>Estado</th>
+            <th class="num-col">Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pedidos(); track p.idPedido) {
+            @let b = badge(p.estado);
+            <tr>
+              <td><strong>#{{ p.idPedido }}</strong></td>
+              <td>Mesa {{ p.numeroMesa }}</td>
+              <td>{{ p.mesero }}</td>
+              <td>{{ turno(p.turno) }}</td>
+              <td>{{ p.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ p.detalles.length }}</td>
+              <td><app-status-badge [label]="b.label" [tone]="b.tone" /></td>
+              <td class="num-col"><strong>{{ p.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></td>
+              <td class="num-col">
+                <a [routerLink]="['/pedidos', p.idPedido]" class="btn btn-secondary btn-sm">
+                  Ver detalle
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

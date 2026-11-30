@@ -1,0 +1,134 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Caja y Cobros</h1>
+    <p class="page-subtitle">Pedidos en estado Servido listos para registrar pago.</p>
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="cargar()" [disabled]="loading()">
+    Actualizar
+  </button>
+</div>
+
+@if (!isCajero()) {
+  <div class="alert alert-info role-hint">
+    Para registrar un cobro, el backend requiere iniciar sesión con rol <strong>Cajero</strong>.
+  </div>
+}
+
+@if (pagoExitoso(); as pago) {
+  <div class="card receipt-card">
+    <div class="receipt-badge">Pago registrado</div>
+    <h2>Cobro exitoso — Comprobante #{{ pago.idPago }}</h2>
+    <div class="receipt-grid">
+      <div><span>Pedido</span><strong>#{{ pago.idPedido }}</strong></div>
+      <div><span>Método</span><strong>{{ metodoLabel(pago.metodoPago) }}</strong></div>
+      <div><span>Monto cobrado</span><strong>{{ pago.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></div>
+      <div><span>Fecha y hora</span><strong>{{ pago.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</strong></div>
+    </div>
+    <p class="receipt-note">El stock de insumos fue descontado y la mesa quedó liberada.</p>
+  </div>
+}
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando pedidos por cobrar..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (pedidosServidos().length === 0 && !pagoExitoso()) {
+  <app-empty-state
+    title="No hay pedidos pendientes de cobro"
+    description="Solo aparecen aquí los pedidos que ya fueron marcados como Servido."
+  />
+} @else if (pedidosServidos().length > 0) {
+  <div class="caja-grid">
+    <section class="card list-panel">
+      <h2>Pedidos servidos ({{ pedidosServidos().length }})</h2>
+      <div class="served-list">
+        @for (p of pedidosServidos(); track p.idPedido) {
+          <button
+            type="button"
+            class="served-item"
+            [class.served-item--active]="selectedPedido()?.idPedido === p.idPedido"
+            (click)="seleccionar(p)"
+          >
+            <div class="served-item__top">
+              <strong>Mesa {{ p.numeroMesa }} · #{{ p.idPedido }}</strong>
+              <span class="served-total">{{ p.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+            </div>
+            <div class="served-item__sub">
+              {{ p.mesero }} · {{ turno(p.turno) }} · {{ p.detalles.length }} ítems
+            </div>
+          </button>
+        }
+      </div>
+    </section>
+
+    @if (selectedPedido(); as sel) {
+      <section class="card checkout-panel">
+        <div class="checkout-head">
+          <div>
+            <h2>Cuenta — Mesa {{ sel.numeroMesa }} (#{{ sel.idPedido }})</h2>
+            <p class="checkout-meta">Atendido por {{ sel.mesero }}</p>
+          </div>
+          <app-status-badge label="Servido" tone="success" />
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="num-col">Cant.</th>
+                <th class="num-col">P. Unit.</th>
+                <th class="num-col">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of sel.detalles; track d.idDetalle) {
+                <tr>
+                  <td>
+                    {{ d.producto }}
+                    @if (d.observacion) {
+                      <span class="obs-inline">({{ d.observacion }})</span>
+                    }
+                  </td>
+                  <td class="num-col">{{ d.cantidad }}</td>
+                  <td class="num-col">{{ d.precioUnitario | currency: 'PEN' : 'S/ ' : '1.2-2' }}</td>
+                  <td class="num-col"><strong>{{ d.subtotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="total-bar">
+          <span>Total a cobrar</span>
+          <strong>{{ sel.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+        </div>
+
+        <div class="payment-methods">
+          <span class="form-label">Método de pago</span>
+          <div class="method-grid">
+            @for (m of metodos; track m.value) {
+              <button
+                type="button"
+                class="method-btn"
+                [class.method-btn--active]="metodoPago() === m.value"
+                (click)="metodoPago.set(m.value)"
+              >
+                {{ m.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary pay-btn"
+          (click)="cobrar()"
+          [disabled]="paying() || !isCajero()"
+        >
+          {{ paying() ? 'Registrando pago...' : 'Registrar cobro' }}
+        </button>
+      </section>
+    }
+  </div>
+}

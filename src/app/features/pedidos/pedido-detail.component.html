@@ -1,0 +1,203 @@
+<div class="page-header">
+  <div>
+    <a routerLink="/pedidos" class="back-link">← Volver a Pedidos</a>
+    @if (pedido(); as p) {
+      <h1 class="page-title">Pedido #{{ p.idPedido }} — Mesa {{ p.numeroMesa }}</h1>
+    } @else {
+      <h1 class="page-title">Detalle de Pedido</h1>
+    }
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="cargar()" [disabled]="loading()">
+    Actualizar
+  </button>
+</div>
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando detalle del pedido..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (pedido(); as p) {
+  @let b = badge(p.estado);
+  <div class="detail-grid">
+    <section class="card summary-card">
+      <div class="summary-top">
+        <div class="meta-list">
+          <div class="meta-item">
+            <span class="meta-label">Estado</span>
+            <app-status-badge [label]="b.label" [tone]="b.tone" />
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Mesero</span>
+            <strong>{{ p.mesero }}</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Turno</span>
+            <strong>{{ turno(p.turno) }}</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Fecha y hora</span>
+            <strong>{{ p.fechaHora | date: 'dd/MM/yyyy HH:mm' }}</strong>
+          </div>
+          @if (p.cliente) {
+            <div class="meta-item">
+              <span class="meta-label">Cliente</span>
+              <strong>{{ p.cliente }}</strong>
+            </div>
+          }
+        </div>
+        <div class="total-box">
+          <span class="total-label">Total del pedido</span>
+          <span class="total-amount">{{ p.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="state-actions">
+        @if (canServir()) {
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="marcarServido()"
+            [disabled]="updatingState()"
+          >
+            {{ updatingState() ? 'Actualizando...' : 'Marcar como Servido' }}
+          </button>
+        }
+
+        @if (p.estado === 'SERVIDO') {
+          <a routerLink="/caja" [queryParams]="{ pedidoId: p.idPedido }" class="btn btn-primary">
+            Cobrar en Caja
+          </a>
+        }
+
+        @if (canCancelar() && !confirmingCancel()) {
+          <button
+            type="button"
+            class="btn btn-danger-outline"
+            (click)="solicitarCancelacion()"
+            [disabled]="updatingState()"
+          >
+            Cancelar pedido
+          </button>
+        }
+      </div>
+
+      @if (confirmingCancel()) {
+        <div class="alert alert-warning cancel-confirm">
+          <span>¿Confirmas cancelar el pedido #{{ p.idPedido }}? La mesa {{ p.numeroMesa }} quedará libre.</span>
+          <div class="cancel-confirm__btns">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="abortarCancelacion()" [disabled]="updatingState()">
+              No, volver
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" (click)="confirmarCancelacion()" [disabled]="updatingState()">
+              {{ updatingState() ? 'Cancelando...' : 'Sí, cancelar pedido' }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="card items-card">
+      <h2>Productos del pedido ({{ p.detalles.length }})</h2>
+
+      @if (p.detalles.length === 0) {
+        <app-empty-state
+          title="Pedido sin productos"
+          description="Agrega al menos un plato o bebida antes de enviarlo a cocina."
+        />
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Observación</th>
+                <th class="num-col">Cant.</th>
+                <th class="num-col">P. Unit.</th>
+                <th class="num-col">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of p.detalles; track d.idDetalle) {
+                <tr>
+                  <td><strong>{{ d.producto }}</strong></td>
+                  <td class="obs-cell">{{ d.observacion || '—' }}</td>
+                  <td class="num-col">{{ d.cantidad }}</td>
+                  <td class="num-col">{{ d.precioUnitario | currency: 'PEN' : 'S/ ' : '1.2-2' }}</td>
+                  <td class="num-col"><strong>{{ d.subtotal | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="card add-card">
+      <h2>Agregar producto</h2>
+
+      @if (!isModifiable()) {
+        <div class="alert alert-info">
+          Solo se pueden agregar productos cuando el pedido está en estado <strong>Recibido</strong>.
+        </div>
+      } @else if (productosDisponibles().length === 0) {
+        <div class="alert alert-warning">
+          No hay productos disponibles en el catálogo en este momento.
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="agregarProducto()" class="add-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="idProducto">Plato o bebida</label>
+            <select id="idProducto" class="form-control" formControlName="idProducto">
+              @for (prod of productosDisponibles(); track prod.idProducto) {
+                <option [value]="prod.idProducto">
+                  {{ prod.nombre }} — {{ prod.precio | currency: 'PEN' : 'S/ ' : '1.2-2' }} ({{ estacion(prod.estacion) }})
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cantidad">Cantidad</label>
+            <div class="qty-control">
+              <button type="button" class="btn btn-secondary qty-btn" (click)="ajustarCantidad(-1)" aria-label="Disminuir cantidad">
+                −
+              </button>
+              <input
+                id="cantidad"
+                type="number"
+                min="1"
+                class="form-control qty-input"
+                formControlName="cantidad"
+              />
+              <button type="button" class="btn btn-secondary qty-btn" (click)="ajustarCantidad(1)" aria-label="Aumentar cantidad">
+                +
+              </button>
+            </div>
+            @if (form.controls.cantidad.touched && form.controls.cantidad.invalid) {
+              <span class="form-error">La cantidad debe ser mayor o igual a 1.</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="observacion">Observación (opcional)</label>
+            <input
+              id="observacion"
+              type="text"
+              maxlength="200"
+              class="form-control"
+              formControlName="observacion"
+              placeholder="Ej. sin ají, término medio, sin cebolla"
+            />
+            @if (form.controls.observacion.touched && form.controls.observacion.invalid) {
+              <span class="form-error">Máximo 200 caracteres.</span>
+            }
+          </div>
+
+          <button type="submit" class="btn btn-primary submit-add" [disabled]="addingItem() || form.invalid">
+            {{ addingItem() ? 'Agregando...' : 'Agregar al pedido' }}
+          </button>
+        </form>
+      }
+    </section>
+  </div>
+}

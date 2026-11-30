@@ -1,0 +1,81 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Salón y Mesas</h1>
+    <p class="page-subtitle">
+      {{ libresCount() }} libres · {{ ocupadasCount() }} ocupadas (18 mesas del salón)
+    </p>
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="cargar()" [disabled]="loading()">
+    Actualizar
+  </button>
+</div>
+
+@if (!isMesero()) {
+  <div class="alert alert-info role-hint">
+    Estás conectado con otro rol. Para abrir un nuevo pedido en una mesa libre, el backend requiere iniciar sesión como <strong>Mesero</strong>.
+  </div>
+}
+
+@if (selectedMesa(); as mesa) {
+  <div class="card confirm-bar">
+    <div>
+      <h3>Abrir pedido en Mesa {{ mesa.numero }}</h3>
+      <p class="confirm-bar__sub">Capacidad para {{ mesa.capacidad }} personas. La mesa pasará a estado Ocupada.</p>
+    </div>
+    <div class="confirm-bar__actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelarSeleccion()" [disabled]="creating()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="abrirPedido()"
+        [disabled]="creating() || !isMesero()"
+      >
+        {{ creating() ? 'Abriendo pedido...' : 'Confirmar y abrir pedido' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando estado de las mesas..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (mesas().length === 0) {
+  <app-empty-state title="No hay mesas registradas" description="Verifica la carga inicial del backend." />
+} @else {
+  <div class="mesas-grid">
+    @for (mesa of mesas(); track mesa.idMesa) {
+      @let badge = mesaBadge(mesa);
+      @let activo = pedidoDeMesa(mesa.numero);
+      <button
+        type="button"
+        class="mesa-card"
+        [class.mesa-card--libre]="mesa.estado === 'LIBRE'"
+        [class.mesa-card--ocupada]="mesa.estado === 'OCUPADA'"
+        [class.mesa-card--selected]="selectedMesa()?.idMesa === mesa.idMesa"
+        (click)="onSelectMesa(mesa)"
+      >
+        <div class="mesa-card__top">
+          <span class="mesa-num">Mesa {{ mesa.numero }}</span>
+          <app-status-badge [label]="badge.label" [tone]="badge.tone" />
+        </div>
+        <div class="mesa-card__cap">{{ mesa.capacidad }} personas</div>
+
+        @if (activo) {
+          @let pBadge = pedidoBadge(activo);
+          <div class="mesa-card__order">
+            <div class="order-row">
+              <span>Pedido #{{ activo.idPedido }}</span>
+              <strong>{{ activo.total | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+            </div>
+            <app-status-badge [label]="pBadge.label" [tone]="pBadge.tone" />
+          </div>
+        } @else if (mesa.estado === 'LIBRE') {
+          <div class="mesa-card__cta">Tocar para abrir pedido</div>
+        }
+      </button>
+    }
+  </div>
+}

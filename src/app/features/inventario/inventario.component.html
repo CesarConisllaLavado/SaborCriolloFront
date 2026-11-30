@@ -1,0 +1,95 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Inventario de Insumos</h1>
+    <p class="page-subtitle">Control de stock actual, stock mínimo y reposiciones.</p>
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="cargar()" [disabled]="loading()">
+    Actualizar
+  </button>
+</div>
+
+@if (!loading() && bajoMinimoCount() > 0) {
+  <div class="alert alert-warning stock-alert" role="alert">
+    <strong>Atención:</strong> {{ bajoMinimoCount() }} {{ bajoMinimoCount() === 1 ? 'insumo se encuentra' : 'insumos se encuentran' }} bajo el stock mínimo recomendado.
+  </div>
+}
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando inventario..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (insumos().length === 0) {
+  <app-empty-state title="No hay insumos registrados" description="Verifica la carga inicial del backend." />
+} @else {
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Insumo</th>
+            <th>Unidad</th>
+            <th class="num-col">Stock actual</th>
+            <th class="num-col">Stock mínimo</th>
+            <th>Estado</th>
+            <th class="num-col">Reposición</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of insumos(); track item.idInsumo) {
+            <tr [class.row-low]="item.bajoMinimo">
+              <td><strong>{{ item.nombre }}</strong></td>
+              <td>{{ item.unidadMedida }}</td>
+              <td class="num-col"><strong>{{ item.stockActual | number: '1.0-3' }}</strong></td>
+              <td class="num-col">{{ item.stockMinimo | number: '1.0-3' }}</td>
+              <td>
+                <app-status-badge
+                  [label]="item.bajoMinimo ? 'Bajo mínimo' : 'Normal'"
+                  [tone]="item.bajoMinimo ? 'warning' : 'success'"
+                />
+              </td>
+              <td class="num-col">
+                @if (activeRestockId() === item.idInsumo) {
+                  <div class="restock-inline">
+                    <input
+                      type="number"
+                      min="0.1"
+                      step="0.5"
+                      class="form-control restock-input"
+                      [ngModel]="restockQty()"
+                      (ngModelChange)="restockQty.set($event)"
+                      [attr.aria-label]="'Cantidad a reponer de ' + item.nombre"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      (click)="confirmarReposicion(item)"
+                      [disabled]="restocking()"
+                    >
+                      {{ restocking() ? '...' : 'Guardar' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm"
+                      (click)="cerrarReposicion()"
+                      [disabled]="restocking()"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    (click)="abrirReposicion(item)"
+                  >
+                    Reponer stock
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

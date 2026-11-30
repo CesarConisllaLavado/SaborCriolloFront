@@ -1,0 +1,63 @@
+<div class="layout">
+  <header class="topbar">
+    <button
+      type="button"
+      class="menu-toggle"
+      (click)="toggleMobileNav()"
+      [attr.aria-expanded]="mobileNavOpen()"
+      aria-label="Abrir menú de navegación"
+    >
+      ☰
+    </button>
+    <div class="brand-inline">
+      <span class="brand-mark">SC</span>
+      <span class="brand-name">Sabor Criollo</span>
+    </div>
+    @if (user(); as u) {
+      <span class="topbar-role">{{ userRoleLabel() }}</span>
+    }
+  </header>
+
+  <aside class="sidebar" [class.sidebar--open]="mobileNavOpen()">
+    <div class="sidebar__brand">
+      <div class="brand-mark">SC</div>
+      <div>
+        <div class="brand-title">Sabor Criollo</div>
+        <div class="brand-sub">Gestión de Pedidos</div>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Navegación principal">
+      @for (item of navItems(); track item.route) {
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="nav-link--active"
+          class="nav-link"
+          (click)="closeMobileNav()"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    @if (user(); as u) {
+      <div class="sidebar__footer">
+        <div class="user-card">
+          <div class="user-card__name">{{ u.nombreCompleto }}</div>
+          <div class="user-card__role">{{ userRoleLabel() }}</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm logout-btn" (click)="logout()">
+          Cerrar sesión
+        </button>
+      </div>
+    }
+  </aside>
+
+  @if (mobileNavOpen()) {
+    <div class="backdrop" (click)="closeMobileNav()"></div>
+  }
+
+  <main class="workspace">
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,122 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Cocina</h1>
+    <p class="page-subtitle">
+      Pedidos pendientes y en preparación.
+      <span class="polling-note">Actualización periódica cada 15 s (el backend no usa notificaciones en tiempo real).</span>
+    </p>
+  </div>
+  <div class="kitchen-controls">
+    <button type="button" class="btn btn-secondary" (click)="toggleAutoRefresh()">
+      {{ autoRefresh() ? 'Pausar auto-actualización' : 'Reanudar auto-actualización' }}
+    </button>
+    <button type="button" class="btn btn-primary" (click)="cargar()" [disabled]="loading()">
+      Actualizar ahora
+    </button>
+  </div>
+</div>
+
+@if (!isCocinero()) {
+  <div class="alert alert-info role-hint">
+    Para avanzar pedidos de <strong>Recibido</strong> a <strong>En preparación</strong> o <strong>Listo</strong>, el backend requiere iniciar sesión con rol <strong>Cocinero</strong>.
+  </div>
+}
+
+@if (loading()) {
+  <app-loading-spinner message="Cargando comandas de cocina..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (pedidosCocina().length === 0) {
+  <app-empty-state
+    title="Sin pedidos pendientes en cocina"
+    description="Los nuevos pedidos aparecerán aquí automáticamente."
+  />
+} @else {
+  <div class="kitchen-grid">
+    @for (p of pedidosCocina(); track p.idPedido) {
+      @let b = badge(p.estado);
+      @let busy = isProcessing(p.idPedido);
+      <article class="card ticket-card" [class]="'ticket-card--' + p.estado.toLowerCase()">
+        <header class="ticket-header">
+          <div>
+            <div class="ticket-mesa">Mesa {{ p.numeroMesa }} · #{{ p.idPedido }}</div>
+            <div class="ticket-meta">
+              {{ p.fechaHora | date: 'HH:mm' }} · {{ turno(p.turno) }} · {{ p.mesero }}
+            </div>
+          </div>
+          <app-status-badge [label]="b.label" [tone]="b.tone" />
+        </header>
+
+        <ul class="ticket-items">
+          @if (p.detalles.length === 0) {
+            <li class="ticket-empty">Sin productos agregados aún.</li>
+          } @else {
+            @for (d of p.detalles; track d.idDetalle) {
+              <li class="ticket-item">
+                <span class="ticket-qty">{{ d.cantidad }}×</span>
+                <div class="ticket-item-body">
+                  <span class="ticket-prod">{{ d.producto }}</span>
+                  @if (d.observacion) {
+                    <span class="ticket-obs">Nota: {{ d.observacion }}</span>
+                  }
+                </div>
+              </li>
+            }
+          }
+        </ul>
+
+        <footer class="ticket-actions">
+          @if (puedeAvanzar(p)) {
+            <button
+              type="button"
+              class="btn btn-primary ticket-main-btn"
+              (click)="avanzar(p)"
+              [disabled]="busy || !isCocinero() || (p.estado === 'RECIBIDO' && p.detalles.length === 0)"
+            >
+              @if (busy) {
+                Procesando...
+              } @else if (p.estado === 'RECIBIDO') {
+                Iniciar preparación
+              } @else {
+                Marcar como Listo
+              }
+            </button>
+          }
+
+          @if (puedeServir(p)) {
+            <button
+              type="button"
+              class="btn btn-success ticket-main-btn"
+              (click)="marcarServido(p)"
+              [disabled]="busy"
+            >
+              {{ busy ? 'Actualizando...' : 'Marcar como Servido' }}
+            </button>
+          }
+
+          @if (puedeCancelar(p)) {
+            @if (confirmCancelId() === p.idPedido) {
+              <div class="cancel-row">
+                <button type="button" class="btn btn-secondary btn-sm" (click)="confirmCancelId.set(null)" [disabled]="busy">
+                  No
+                </button>
+                <button type="button" class="btn btn-danger-outline btn-sm" (click)="confirmarCancelacion(p)" [disabled]="busy">
+                  Confirmar cancelación
+                </button>
+              </div>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-danger-outline btn-sm"
+                (click)="confirmCancelId.set(p.idPedido)"
+                [disabled]="busy"
+              >
+                Cancelar
+              </button>
+            }
+          }
+        </footer>
+      </article>
+    }
+  </div>
+}

@@ -1,0 +1,45 @@
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.create-card {
+  margin-bottom: 1.25rem;
+
+  h2 {
+    font-size: 1.1rem;
+  }
+}
+
+.create-note {
+  font-size: 0.84rem;
+  color: var(--sc-text-muted);
+  margin: 0.3rem 0 1rem;
+}
+
+.create-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.prod-desc {
+  font-size: 0.82rem;
+  color: var(--sc-text-muted);
+  margin-top: 0.15rem;
+}

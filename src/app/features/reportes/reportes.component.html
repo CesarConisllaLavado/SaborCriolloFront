@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reportes de Ventas</h1>
+    <p class="page-subtitle">Ventas de pedidos pagados agrupadas por turno y producto.</p>
+  </div>
+</div>
+
+<section class="card filter-card">
+  <form [formGroup]="form" (ngSubmit)="consultar()" class="date-form" novalidate>
+    <div class="form-group">
+      <label class="form-label" for="desde">Desde</label>
+      <input id="desde" type="date" class="form-control" formControlName="desde" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="hasta">Hasta</label>
+      <input id="hasta" type="date" class="form-control" formControlName="hasta" />
+    </div>
+    <button type="submit" class="btn btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Consultando...' : 'Consultar reporte' }}
+    </button>
+  </form>
+</section>
+
+@if (loading()) {
+  <app-loading-spinner message="Generando reporte de ventas..." />
+} @else if (errorMsg(); as err) {
+  <div class="alert alert-error">{{ err }}</div>
+} @else if (filas().length === 0) {
+  <app-empty-state
+    title="Sin ventas en el rango seleccionado"
+    description="No se encontraron pedidos en estado Pagado entre esas fechas."
+  />
+} @else {
+  <div class="kpi-grid">
+    <div class="card kpi-card">
+      <span class="kpi-label">Total vendido</span>
+      <strong class="kpi-value">{{ totalMonto() | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+    </div>
+    <div class="card kpi-card">
+      <span class="kpi-label">Unidades vendidas</span>
+      <strong class="kpi-value">{{ totalUnidades() }}</strong>
+    </div>
+    @for (t of resumenPorTurno(); track t.turno) {
+      <div class="card kpi-card">
+        <span class="kpi-label">Turno {{ turno(t.turno) }}</span>
+        <strong class="kpi-value">{{ t.monto | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong>
+        <span class="kpi-sub">{{ t.unidades }} unidades</span>
+      </div>
+    }
+  </div>
+
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Turno</th>
+            <th>Producto</th>
+            <th class="num-col">Unidades vendidas</th>
+            <th class="num-col">Monto vendido</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filas(); track row.turno + '-' + row.producto) {
+            <tr>
+              <td><app-status-badge [label]="turno(row.turno)" tone="info" /></td>
+              <td><strong>{{ row.producto }}</strong></td>
+              <td class="num-col">{{ row.unidadesVendidas }}</td>
+              <td class="num-col"><strong>{{ row.montoVendido | currency: 'PEN' : 'S/ ' : '1.2-2' }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

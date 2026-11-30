@@ -1,0 +1,25 @@
+.stock-alert {
+  margin-bottom: 1rem;
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.row-low {
+  background-color: #fffaf0;
+}
+
+.restock-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.restock-input {
+  width: 90px;
+  min-height: 38px;
+  padding: 0.35rem 0.5rem;
+  text-align: right;
+}

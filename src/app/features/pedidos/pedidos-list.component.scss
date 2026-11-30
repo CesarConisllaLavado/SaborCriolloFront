@@ -1,0 +1,38 @@
+.header-actions {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filter-pill {
+  min-height: 40px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--sc-border-strong);
+  background: var(--sc-surface);
+  color: var(--sc-text);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sc-surface-alt);
+  }
+
+  &--active {
+    background: var(--sc-primary);
+    border-color: var(--sc-primary);
+    color: #ffffff;
+  }
+}
+
+.table-card {
+  padding: 0;
+  overflow: hidden;
+}
